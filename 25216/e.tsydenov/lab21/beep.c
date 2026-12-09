@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <signal.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -13,8 +15,16 @@ void handle_sigint(int sig) {
 void handle_sigquit(int sig) { running = 0; }
 
 int main(void) {
-  signal(SIGINT, handle_sigint);
-  signal(SIGQUIT, handle_sigquit);
+  struct sigaction sa = {0};
+
+  sigemptyset(&sa.sa_mask);
+  sa.sa_flags = 0;
+
+  sa.sa_handler = handle_sigint;
+  sigaction(SIGINT, &sa, NULL);
+
+  sa.sa_handler = handle_sigquit;
+  sigaction(SIGQUIT, &sa, NULL);
 
   while (running)
     pause();
